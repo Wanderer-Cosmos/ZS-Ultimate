@@ -1,0 +1,41 @@
+[project]
+name = "zeescan-scan"
+version = "0.1.0"
+description = "Z-scan acquisition and the lab window (stage, oscilloscope and Z-scan pages), spec 003"
+readme = "README.md"
+authors = [
+    { name = "DPHY-NLO Lab", email = "departmentphysicsssihl@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=2.0",
+    "pyqtgraph==0.14.0",
+    "pyside6-essentials>=6.7",
+    "pyserial>=3.5",
+    "pyvisa>=1.14",
+    "zeescan-stage",
+    "zeescan-scope",
+]
+
+[project.scripts]
+zeescan = "zeescan_scan.shell:main"
+zscan-plot = "zeescan_scan.plot:main"
+
+[tool.uv.sources]
+zeescan-stage = { path = "../../STAGEPROG/python", editable = true }
+zeescan-scope = { path = "../../SCOPEPROG/python", editable = true }
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "hardware: talks to the real stage and scope; runs only when ZSCAN_HW is set",
+]
