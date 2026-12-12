@@ -1,0 +1,33 @@
+\contentsline {section}{\numberline {1}What this is}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}If you only read one page}{2}{subsection.1.1}%
+\contentsline {section}{\numberline {2}The bench}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}What a Z-scan measures}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}The hardware and how the PC talks to it}{3}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Starting the program}{3}{section.3}%
+\contentsline {section}{\numberline {4}The lab window}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}The side bar}{5}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Which page holds which device}{5}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}During a scan the other pages are locked}{5}{subsection.4.3}%
+\contentsline {section}{\numberline {5}The Oscilloscope page}{6}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Settings that suit a Z-scan}{7}{subsection.5.1}%
+\contentsline {section}{\numberline {6}The Stage page}{7}{section.6}%
+\contentsline {subsection}{\numberline {6.1}About the zero}{9}{subsection.6.1}%
+\contentsline {section}{\numberline {7}The Z-scan page}{9}{section.7}%
+\contentsline {subsection}{\numberline {7.1}The main settings}{10}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}More settings}{11}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Starting a scan}{13}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}What happens at each point}{13}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}While the scan runs}{14}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Stop, Pause and Resume}{15}{subsection.7.6}%
+\contentsline {subsection}{\numberline {7.7}When something goes wrong: the scan pauses}{16}{subsection.7.7}%
+\contentsline {section}{\numberline {8}What a scan saves}{17}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Which file to use for calculations}{18}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}From the table to numbers}{19}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}How big the files are}{19}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Looking at a scan again}{19}{section.9}%
+\contentsline {section}{\numberline {10}A first scan, step by step}{20}{section.10}%
+\contentsline {section}{\numberline {11}Keyboard shortcuts}{21}{section.11}%
+\contentsline {section}{\numberline {12}If something is not right}{21}{section.12}%
+\contentsline {section}{\numberline {13}What the program does and does not do}{22}{section.13}%
+\contentsline {section}{\numberline {14}The separate tools}{22}{section.14}%
+\contentsline {section}{\numberline {15}Words used in this manual}{23}{section.15}%

@@ -1,0 +1,967 @@
+% Z-scan lab: user manual
+% Compile with pdfLaTeX (twice, for the table of contents):   pdflatex zscan-manual.tex
+% Needs only standard packages (TeX Live, MiKTeX or Overleaf) and the figures/ folder next to this file.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\graphicspath{{figures/}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.25}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Z-scan lab: user manual}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% ---- small helpers ----
+\newcommand{\ui}[1]{\textbf{#1}}              % a label on the screen
+\newcommand{\code}[1]{\texttt{#1}}            % something you type, or a file name
+\newcommand{\bs}{\textbackslash}              % a backslash inside \code
+\newcommand{\um}{\textmu m}
+\newcommand{\us}{\textmu s}
+\newcommand{\zo}{$z_0$}
+\newcommand{\note}[2]{\par\medskip\noindent
+  \fcolorbox{black!35}{black!4}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{#1}\quad #2}}\par\medskip}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries Z-scan lab\par}
+\vspace{0.6cm}
+{\Large User manual for the stage, oscilloscope and Z-scan program\par}
+\vspace{1.5cm}
+{\large DPHY-NLO Lab\par}
+\vspace{0.4cm}
+{\large Program version 0.1.0 \quad\textbullet\quad Manual of 22 November 2026\par}
+\vfill
+\begin{minipage}{0.86\linewidth}
+\small
+\textbf{Read this first.} This manual describes the program as it was built on 21 November 2026.
+It has been tested thoroughly on a \emph{simulated} bench. On the real bench it has so far completed one
+151-point forward scan with the trigger on Auto. A pulsed scan with Normal trigger, a reverse pass and the
+problem pauses have not yet been run on real hardware. Treat the first real measurements with care and
+compare them with a result you trust.
+
+All screenshots in this manual were taken on the simulated bench, so the curves in them are made-up data.
+\end{minipage}
+\vspace{2cm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =====================================================================================
+\section{What this is}
+
+The \ui{Z-scan lab} window is one program for the whole Z-scan bench. It has three pages:
+
+\begin{description}[leftmargin=3.2cm,style=nextline]
+\item[Oscilloscope] Shows the live waveform of the Yokogawa DL1700 and lets you set its channels, timebase
+  and trigger from the PC.
+\item[Stage] Moves the translation stage by hand: to a position, by a distance, or to a saved place.
+\item[Z-scan] Runs the measurement. It steps the sample through the focus and, at every position, records
+  the stage position together with the waveform of every scope channel that is switched on.
+\end{description}
+
+It replaces the older LabVIEW Z-scan programs. The three pages were written as three programs; the
+Oscilloscope and Stage pages can still be started on their own (section~\ref{sec:tools}).
+
+\subsection{If you only read one page}
+
+\begin{enumerate}
+\item Close LabVIEW and any other program that uses the stage or the scope.
+\item Start the program (section~\ref{sec:start}).
+\item On the \ui{Oscilloscope} page, get the laser pulse on screen: trigger \ui{Normal}, a short timebase,
+      record length 10,000 points, the pulse not touching the top of the screen.
+\item On the \ui{Z-scan} page, type \ui{Start}, \ui{End}, \ui{Step}, choose \ui{Passes} and
+      \ui{Traces per point}, give the scan a name, and check the folder under \ui{Save data to}.
+\item Press \ui{Start scan}, read the confirmation, and accept it.
+\item Watch the curve fill in. \ui{Stop} (or the \code{Esc} key) stops at once; you can resume.
+\item When it says \ui{Done}, press \ui{Open scan folder}. For calculations use the table described in
+      section~\ref{sec:whichfile}.
+\end{enumerate}
+
+% =====================================================================================
+\section{The bench}
+
+\subsection{What a Z-scan measures}
+
+A lens focuses the laser beam. The sample sits on a motorised stage and is moved along the beam, through
+the focus. Near the focus the light is intense, so the sample's \emph{nonlinear} response shows up as a
+change in how much light gets through.
+
+Two detectors watch the transmitted light:
+
+\begin{itemize}
+\item The \textbf{open aperture} (OA) detector collects all of the transmitted light. Its signal dips or
+      rises at the focus when the sample has nonlinear \emph{absorption}.
+\item The \textbf{closed aperture} (CA) detector sits behind a small aperture, far from the focus. It is
+      also sensitive to nonlinear \emph{refraction}: the sample acts as a weak lens whose strength depends
+      on the intensity, which changes how much light passes the aperture.
+\end{itemize}
+
+Dividing the two, CA/OA, removes most of the absorption and leaves the refractive part: a valley and a
+peak on either side of the focus.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, minimum height=8mm, minimum width=14mm, font=\small, align=center},
+  beam/.style={-{Stealth[length=2.2mm]}, thick, red!70!black},
+  wire/.style={-{Stealth[length=2mm]}, gray!70!black},
+  node distance=9mm and 9mm]
+\node[box] (laser) {Laser};
+\node[box, right=of laser] (lens) {Lens};
+\node[box, right=14mm of lens, fill=blue!8] (sample) {Sample\\on stage};
+\node[box, right=14mm of sample] (bs) {Beam\\splitter};
+\node[box, right=of bs] (ap) {Aperture};
+\node[box, right=of ap] (ca) {CA\\detector};
+\node[box, below=of bs] (oa) {OA\\detector};
+\node[box, below=of ca] (scope) {Oscilloscope\\DL1700};
+\node[box, below=18mm of sample] (ctrl) {Stage\\controller};
+\node[box, below=of scope] (pc) {PC};
+\draw[beam] (laser) -- (lens);
+\draw[beam] (lens) -- (sample);
+\draw[beam] (sample) -- (bs);
+\draw[beam] (bs) -- (ap);
+\draw[beam] (ap) -- (ca);
+\draw[beam] (bs) -- (oa);
+\draw[wire] (ca) -- node[right, font=\scriptsize]{CH2} (scope);
+\draw[wire] (oa) -- node[above, font=\scriptsize]{CH1} (scope);
+\draw[wire] (scope) -- node[right, font=\scriptsize]{GPIB} (pc);
+\draw[wire] (ctrl) |- node[near end, above, font=\scriptsize]{COM1} (pc);
+\draw[wire] (ctrl) -- (sample);
+\draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}] ([yshift=5mm]sample.north west) -- node[above, font=\scriptsize]{moves along the beam} ([yshift=5mm]sample.north east);
+\end{tikzpicture}
+\caption{The parts of a Z-scan bench and how they connect to the PC. This is a schematic of the usual
+arrangement, drawn for orientation; check it against the real optics on your table.}
+\end{figure}
+
+\subsection{The hardware and how the PC talks to it}
+
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}Y@{}}
+\toprule
+\textbf{Part} & \textbf{What to know} \\
+\midrule
+Translation stage & Driven by an IMS MicroLYNX controller on serial port \code{COM1} (RS-232, 9600 baud).
+  Travel 0 to 150~mm. The smallest step in a command is 0.0001~mm. Speed 0.50 to 23.62~mm/s; 10~mm/s is
+  the normal value. \\
+Stage direction & A \emph{larger} position number is nearer the \textbf{lens}; a smaller one is nearer the
+  \textbf{detector}. 150~mm is the lens end, 0~mm the detector end. On every screen the lens end is drawn
+  on the \emph{left}. \\
+Stage position & The stage has no position sensor. The controller counts motor steps from its zero. If the
+  controller is switched off and on, its idea of zero may no longer match the real stage
+  (section~\ref{sec:zero}). \\
+Oscilloscope & Yokogawa DL1700 (model 701710), four channels, on GPIB address 7 through a National
+  Instruments GPIB-USB adapter. The program names it \code{GPIB0::7::INSTR}. \\
+Detectors & \textbf{CH1 = open aperture}, \textbf{CH2 = closed aperture}. A third channel can carry a
+  reference detector for the input energy. You can change these roles in the program
+  (section~\ref{sec:more}). \\
+PC & Windows, with NI-VISA installed (it provides the GPIB connection) and the tool \code{uv}, which runs
+  the program. \\
+\bottomrule
+\end{tabularx}
+
+\note{One program per device.}{The serial port and the scope can each be used by only one program at a
+time. Before starting, close LabVIEW and any stand-alone stage or scope program. Inside the lab window the
+three pages hand the devices to each other for you.}
+
+% =====================================================================================
+\section{Starting the program}\label{sec:start}
+
+Open a PowerShell window and run:
+
+\begin{verbatim}
+cd "D:\Backup Labview\nlo-lab-zeescan-setup\labview progs_modified\ZSCANPROG\python"
+uv run zeescan
+\end{verbatim}
+
+The first time on a new PC, run \code{uv sync} in that folder once; it installs what the program needs.
+
+\begin{tabularx}{\linewidth}{@{}L{5.6cm}Y@{}}
+\toprule
+\textbf{Command} & \textbf{What it does} \\
+\midrule
+\code{uv run zeescan} & Starts the lab window on the real bench (\code{COM1} and \code{GPIB0::7::INSTR}). \\
+\code{uv run zeescan COM3} & The same with the stage on another serial port. \\
+\code{uv run zeescan -{}-simulate} & Starts the window on a \emph{simulated} stage, scope and laser. No
+  port is opened. Use this to learn the program or to try a setting safely. \\
+\code{uv run zeescan -{}-help} & Prints these options and exits. \\
+\bottomrule
+\end{tabularx}
+
+\note{Practise in simulation.}{In simulated mode the window title reads ``Z-scan lab (simulated bench)''.
+The simulated sample has its focus at 75~mm and gives a valley-and-peak curve. Simulated scans are saved in
+their own folder, \code{Documents\bs zeescan-scan-simulated}, and keep their own remembered settings, so
+they never mix with real data.}
+
+Close the program with the window's own close button. On closing, it stops the stage if it is moving and
+gives the scope back its own trigger mode and its front-panel keys. Do not end it from the Task Manager
+unless it is stuck.
+
+% =====================================================================================
+\section{The lab window}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{zscan-ready.png}
+\caption{The lab window on the Z-scan page, ready to scan. Left: the side bar. Centre: the settings
+column. Right: the status line and the curve.}
+\end{figure}
+
+\subsection{The side bar}
+
+The bar on the left lists the three pages: \ui{Oscilloscope}, \ui{Stage} and \ui{Z-scan}. Click a row to
+show that page. The button with three lines at the top folds the bar into a narrow strip of icons and
+unfolds it again; the program remembers your choice. Hold the mouse over a row to read that page's state
+in words, for example ``Stage: Ready, 140.000 mm''.
+
+Keyboard: \code{Ctrl+1} shows the Oscilloscope page, \code{Ctrl+2} the Stage page and \code{Ctrl+3} the
+Z-scan page.
+
+\subsection{Which page holds which device}
+
+You do not have to manage the connections. Showing a page gives it what it needs:
+
+\begin{tabularx}{\linewidth}{@{}L{3cm}Y@{}}
+\toprule
+\textbf{Page} & \textbf{Needs} \\
+\midrule
+Oscilloscope & The scope. \\
+Stage & The stage. \\
+Z-scan & Both. \\
+\bottomrule
+\end{tabularx}
+
+So you can keep the Oscilloscope and Stage pages open side by side, switching between them freely. When
+you go to the Z-scan page, the other two pages close their connections and the Z-scan page connects to
+both devices; this takes a second or two.
+
+The program asks before it takes a device from a page that is busy:
+
+\begin{itemize}
+\item If the stage is moving: ``The stage is moving to \ldots{} Closing the stage page wouldn't stop it.''
+      Choose \ui{Keep the stage page} or \ui{Stop the stage and switch}.
+\item If the scope page is recording traces: choose \ui{Keep recording} or
+      \ui{Stop recording and open Z-scan}.
+\end{itemize}
+
+\subsection{During a scan the other pages are locked}
+
+From \ui{Start scan} until the scan is done or finished, the Oscilloscope and Stage rows show a small lock.
+Opening them shows a lock page instead (figure~\ref{fig:lock}), with the scan's progress, a
+\ui{Back to Z-scan} button and \ui{Stop scan}. This keeps every point where the scan put it and every
+trace at the same scope settings.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{lock-page.png}
+\caption{The Stage page during a scan. The rows in the side bar carry a lock.}\label{fig:lock}
+\end{figure}
+
+% =====================================================================================
+\section{The Oscilloscope page}\label{sec:scope}
+
+This page is the scope viewer. Use it \emph{before} a scan to get a good signal, because the Z-scan page
+never changes a scope setting: it only reads what you set here.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{scope-page.png}
+\caption{The Oscilloscope page (simulated scope).}
+\end{figure}
+
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}Y@{}}
+\toprule
+\textbf{Area} & \textbf{What it does} \\
+\midrule
+Plot & The live waveform on a grid of 10 by 8 divisions, like the scope's own screen. Time zero is the
+  trigger point; the dotted line is the trigger level. Hold the mouse over the plot to read a value. \\
+Under the plot & For each channel that is on: peak-to-peak voltage, mean, RMS and frequency.
+  ``Clipped'' means the signal went off the screen. \\
+Acquisition & \ui{Run}, \ui{Stop} and \ui{Single}. The space bar switches between Run and Stop. \\
+Channels & Each channel: on or off, volts per division (the $-$ and $+$ buttons, or type a value such as
+  \code{500 mV}), position, offset, coupling (DC, AC, GND, 50~\textohm), probe factor and bandwidth. \\
+Timebase & Time per division, and the record length: 1,000, 10,000 or 100,000 points. \\
+Trigger & Mode (Auto, Auto level, Normal), source, slope, level and position. \\
+Record & Saves every trace of the channels that are on until you stop. This is separate from a Z-scan;
+  you rarely need it. \\
+Front panel & Hands the scope's own keys back to you. \ui{Take control} reads the scope's settings again. \\
+\bottomrule
+\end{tabularx}
+
+If the scope stores a different value from the one you asked for, the page tells you, for example
+``The scope set 200~mV/div (asked 300~mV/div)''.
+
+\subsection{Settings that suit a Z-scan}\label{sec:scopesetup}
+
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}Y@{}}
+\toprule
+\textbf{Setting} & \textbf{Advice} \\
+\midrule
+Trigger mode & \ui{Normal}. Then a trace is taken only when a laser pulse arrives. In \ui{Auto} the scope
+  also records when there is no pulse; the Z-scan page warns you about this. \\
+Trigger source and level & A channel that always carries the pulse, with the level about half-way up it. \\
+Timebase & Short enough that the pulse fills a good part of the screen (a few microseconds per division
+  for a short pulse). \\
+Record length & 10,000 points is a good choice. Every sample is saved, so 100,000 points makes files ten
+  times larger and each trace ten times slower to read (section~\ref{sec:size}). \\
+Volts per division & So that the pulse is large on screen but \emph{never} touches the top or bottom at
+  any stage position. The signal changes during a scan; leave some room. \\
+Channels on & Only the ones you need. Every channel that is on is recorded. \\
+Coupling & DC for the detector channels. A channel on GND records a flat line. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================================
+\section{The Stage page}\label{sec:stage}
+
+Use this page to move the sample by hand, for alignment or to check the beam on the sample.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{stage-page.png}
+\caption{The Stage page (simulated stage). The track shows the whole travel, lens end on the left.}
+\end{figure}
+
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}Y@{}}
+\toprule
+\textbf{Area} & \textbf{What it does} \\
+\midrule
+Stage position & A track of the full travel with the carriage on it and the current position under it.
+  Saved positions appear as pins. \\
+Move: Relative & Move by a distance from where the stage is now. A positive distance goes towards the
+  lens, a negative one towards the detector. \\
+Move: Absolute & Go to an exact position between 0.000 and 150.000~mm. \\
+Step buttons & $+10$, $+1$, $+0.1$, $-0.1$, $-1$, $-10$~mm. The buttons on the left move the carriage
+  left, towards the lens. \\
+\ui{Move} button & It says what will happen, for example ``Move $-1.000$~mm'', and under the field
+  ``Ends at 139.000~mm''. \ui{Go to 0 mm} moves to position zero. \\
+Presets: full travel & \ui{Lens $\rightarrow$ Detector} and \ui{Detector $\rightarrow$ Lens}: one move to
+  that end of the travel, after a confirmation. \\
+Saved positions & Named places with a \ui{Go} button. \ui{Save current} adds where the stage is now. \\
+\ui{Stop motion} & Red, always available, also the \code{Esc} key. It stops the stage at once. \\
+Speed & One field, 0.50 to 23.62~mm/s, used for every move. \\
+Activity & A list of what was sent and what happened. \\
+\bottomrule
+\end{tabularx}
+
+Keyboard on this page: the left arrow moves $+0.1$~mm (towards the lens), the right arrow $-0.1$~mm;
+with \code{Shift} the step is 1~mm. \code{Enter} runs the move and \code{Esc} stops.
+
+Every move is checked before anything is sent. A move that would end outside 0 to 150~mm is refused, and
+the page says why, for example ``Move not sent: it would end at 151.000~mm, past the lens end.''
+
+\subsection{About the zero}\label{sec:zero}
+
+The \ui{More} button (three dots, top right) has \ui{Set current position as 0\ldots}. It does not move the
+stage: it tells the controller that where the stage is now is called 0~mm, and shifts the travel limits to
+match. Use it only when you know what it means for your alignment.
+
+\note{After a power cut.}{The controller counts steps from its own zero and has no sensor. If it was
+switched off, or the stage was pushed by hand, the number on screen may not match the real position. The
+travel limits are counted from the same zero. Check where the stage really is before a long move.}
+
+% =====================================================================================
+\section{The Z-scan page}\label{sec:zscan}
+
+The page has two parts. On the left is one column of settings and the buttons that run the scan. On the
+right is a status line and the curve. Every input has a small round \ui{i}: hold the mouse over it, or
+reach it with the \code{Tab} key, to read what the input does.
+
+\subsection{The main settings}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.36\linewidth]{zscan-settings-main.png}\hspace{1.2cm}
+\includegraphics[width=0.36\linewidth]{zscan-settings-more.png}
+\caption{The settings column. Left: the main settings, always in view. Right: what appears when
+\ui{More settings} is opened.}\label{fig:settings}
+\end{figure}
+
+\begin{longtable}{@{}L{3.1cm}L{3.4cm}L{8.6cm}@{}}
+\toprule
+\textbf{Input} & \textbf{Allowed} & \textbf{What it means} \\
+\midrule
+\endhead
+\ui{Start} & 0.000 to 150.000~mm & Where the scan begins. \\
+\ui{End} & 0.000 to 150.000~mm, not equal to Start & Where the scan ends. A smaller number than Start
+  runs towards the detector; a larger one towards the lens. \\
+\ui{Step} & 0.001~mm up to the Start-to-End distance & The distance between neighbouring points.
+  Changing it recomputes Points. \\
+\ui{Points} & 2 to 1001 & How many positions the stage stops at in one pass. Changing it recomputes
+  Step. \\
+\ui{Passes} & Forward, Reverse, Forward + reverse & Forward runs Start to End. Reverse runs End to Start.
+  Forward + reverse does both over the same positions, which shows drift or damage to the sample. \\
+\ui{Traces per point} & 1 to 1000 & How many laser shots are recorded at each position. Their mean is
+  plotted, with a bar of plus and minus one standard error. \\
+\ui{Scan name} & Letters, digits, space, \code{-}, \code{\_}, \code{.}; up to 40 & It becomes part of the
+  scan's folder name. The sample and wavelength work well, such as ``ZnSe 532 nm''. \\
+\ui{Save data to} & A folder you can write to & The folder that holds all scans. Each scan gets its own
+  subfolder inside it. \ui{Browse\ldots} lets you pick one. Under the field the page shows the free space
+  and how much this scan will need. \\
+\bottomrule
+\end{longtable}
+
+Under \ui{End}, the line ``Stage at 140.000 mm $\cdot$ use for Start $\cdot$ End'' shows where the stage
+is; click \ui{Start} or \ui{End} to copy that position into the field.
+
+\textbf{Step and Points belong together.} With Start 100, End 50 and Step 1 there are 51 points:
+100, 99, \ldots, 50. If you set Points to 26 instead, the Step becomes 2~mm. With Forward + reverse the
+scan measures $2 \times 51 = 102$ points.
+
+\textbf{Why several traces per point?} The laser's pulse energy varies from shot to shot, and a single
+shot is noisy. Averaging several shots gives a smoother curve, and the error bar shows how steady the
+signal was. Ten is a reasonable start; use more if the error bars are large compared with the valley and
+peak.
+
+The grey box under the folder is the \textbf{summary}, for example ``2 passes $\times$ 51 points $\cdot$
+1.000~mm apart $\cdot$ 50.000~mm towards the detector and back $\cdot$ 1,020 traces $\cdot$ about 370~MB''.
+The program shows no time estimates anywhere.
+
+If a value is not allowed, the field turns red and the reason appears under it, for example ``End not
+accepted: 160.000~mm is outside the travel limits. Enter a position from 0.000 to 150.000~mm.''
+\ui{Start scan} stays off until every field is valid.
+
+\subsection{More settings}\label{sec:more}
+
+Click the \ui{More settings} bar to show these; click it again to hide them. They are remembered from one
+scan to the next, so most are set once.
+
+\begin{longtable}{@{}L{3.1cm}L{3.4cm}L{8.6cm}@{}}
+\toprule
+\textbf{Input} & \textbf{Allowed (default)} & \textbf{What it means} \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\textit{Motion}} \\
+\ui{Settle time} & 0 to 10~s (0.5) & A wait after each move, before the first trace, so the stage and
+  sample stop vibrating. \\
+\ui{Speed} & 0.50 to 23.62~mm/s (10) & The stage speed for every move of the scan. \\
+\ui{Trigger wait} & up to 60~s (5) & How long to wait for a laser pulse before the scan pauses with
+  ``No trigger''. \\
+\ui{Take-up} & 0 to 2~mm (0.5) & Before the first point of each pass the stage goes this far past it and
+  comes back, so every point is reached moving the same way. This removes the slack (backlash) of the
+  screw. \\
+\ui{When done} & Stay at the last point, or Go back to the start & Where the stage goes after the last
+  point. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Signal}} \\
+\ui{CH1}, \ui{CH2}, \ldots & Open aperture, Closed aperture, Reference, Record only & What each channel's
+  detector sees. Default: CH1 open aperture, CH2 closed aperture. A \emph{Reference} channel is divided
+  out of the other two. \emph{Record only} is saved but not plotted. Each role can be given to one
+  channel only. \\
+\ui{Measure} & Peak-to-peak, Peak, Mean, Area (Peak-to-peak) & How each trace becomes one number:
+  highest minus lowest sample; highest sample minus the baseline; the mean; or the area under the pulse. \\
+\ui{Gate from}, \ui{Gate to} & Times in \us{} from the trigger (whole record) & The part of each trace
+  that is measured. Leave both empty to use the whole record, or set them around the pulse to keep noise
+  elsewhere out. \\
+\ui{Normalise to} & 1 up to a quarter of the points (3) & This many points at each end of a pass, far
+  from the focus, are taken as transmittance 1. \\
+\ui{Subtract the baseline} & on or off (on) & Subtracts the mean of the samples before the trigger. Used
+  with Peak and Area. \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Sample details, written into the file headers}} \\
+\ui{Sample}, \ui{Solvent} & text & What the sample is; the solvent for a solution. \\
+\ui{Wavelength} & nm & The laser wavelength. \\
+\ui{Beam waist} & \um & The beam radius at the focus. \\
+\ui{Focal length} & mm & Of the lens. \\
+\ui{Linear transmission} & 0 to 1 & The sample's transmission at low intensity. \\
+\ui{Energy} & \textmu J & The pulse energy at the sample. \\
+\ui{Focus \zo} & mm & The stage position of the focus. If you enter it, the curve gets a second axis,
+  $z = z_0 - \text{position}$. Leave it empty if you do not know it yet. \\
+\ui{Notes} & text & Anything worth remembering: alignment, filters. You can still edit it during a scan. \\
+\bottomrule
+\end{longtable}
+
+The sample details do not change how the scan runs. They are saved with the data so that the numbers
+needed for the later calculation stay with the measurement.
+
+\subsection{Starting a scan}
+
+Press \ui{Start scan} (or \code{Ctrl+Enter}). A confirmation appears and says exactly what will happen:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{zscan-start-dialog.png}
+\caption{The start confirmation. \ui{Cancel} is the default button.}
+\end{figure}
+
+Read the last line in particular: it says where the stage moves first. Nothing moves until you press
+\ui{Start scan} in this box.
+
+\subsection{What happens at each point}\label{sec:eachpoint}
+
+\begin{enumerate}
+\item The stage moves to the point and the program waits until the controller reports that it has stopped.
+\item It waits the settle time.
+\item It reads the position from the controller. This number, not the planned one, is saved.
+\item It reads the scope's settings and compares them with those at the start of the scan.
+\item It takes the traces, one laser shot each, and saves every one.
+\item It reads the position again, to notice a stage that moved during the traces.
+\item It writes the point to the file and adds it to the curve.
+\end{enumerate}
+
+With \ui{Forward + reverse}, after the last point of the first pass the stage goes past the end by the
+take-up distance, comes back, and measures the same positions in the opposite order.
+
+\subsection{While the scan runs}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{zscan-scanning.png}
+\caption{A scan in its second pass. The settings are locked. The solid line with filled markers is the
+forward pass; the dashed line with hollow markers is the reverse pass so far.}
+\end{figure}
+
+\textbf{The status line} at the top right shows the state (\ui{Moving to start}, \ui{Scanning},
+\ui{Paused}, \ui{Stopped}, \ui{Done}), then for example ``Pass 2 of 2 $\cdot$ Point 9 of 21'', the stage
+position, and the traces done out of all traces. The thin bar under it fills as traces are saved.
+
+\textbf{The curve} shows the normalised transmittance against the stage position. The lens end is on the
+left, as on the Stage page. One curve is shown at a time; choose it with the three buttons above the plot:
+
+\begin{tabularx}{\linewidth}{@{}L{3.4cm}Y@{}}
+\toprule
+\textbf{Button} & \textbf{Shows} \\
+\midrule
+\ui{CA/OA} & Closed aperture divided by open aperture (CH2/CH1): the refractive part. This is the default. \\
+\ui{Open aperture} & CH1 alone: the absorption. \\
+\ui{Closed aperture} & CH2 alone. \\
+\bottomrule
+\end{tabularx}
+
+On the plot, the short ticks along the bottom are the points still to be measured, the pale vertical line
+is the point being measured, and the dashed vertical line is the focus \zo{} if you entered it. A point
+where a trace was clipped has an amber ring.
+
+During a scan each pass is normalised to the first few points measured in \emph{that} pass. The reverse
+pass starts at the other end, so its curve can sit slightly above or below the forward one until the scan
+ends. At \ui{Done} both passes are normalised again, each to its first \emph{and} last few points, and
+then they can be compared directly.
+
+\textbf{The Points bar} under the plot opens a table of every point measured, newest first: the pass
+($\rightarrow$ forward, $\leftarrow$ reverse), the point number, the position, the open and closed
+aperture signals, the normalised CA/OA, and a note such as \ui{Clipped}, \ui{Skipped}, \ui{Moved} or
+\ui{Redone}. Click the bar again to hide the table.
+
+\subsection{Stop, Pause and Resume}
+
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}Y@{}}
+\toprule
+\textbf{Button} & \textbf{What it does} \\
+\midrule
+\ui{Stop} (\code{Esc}) & Acts at once: the stage stops, the scope stops, the trace in progress is
+  dropped. It never asks for confirmation. The scan becomes ``Stopped at point \ldots''. \\
+\ui{Resume} (after Stop) & Measures the stopped point again from its first trace and carries on. The
+  traces already taken at that point stay on disk but are marked as not used. \\
+\ui{Finish scan} (after Stop) & Ends the scan with the points measured so far and closes the files. \\
+\ui{Pause} & Lets the current point finish, then waits before the next move. While it waits for the point
+  to end, the button reads \ui{Cancel pause}. \\
+\ui{Resume} (after Pause) & Carries on with the next point. \\
+\bottomrule
+\end{tabularx}
+
+While a scan is paused or stopped, the scope's own front-panel keys work. If you change a setting there,
+the scan will notice at the next point (see below).
+
+When the scan is \ui{Done} the buttons become \ui{Open scan folder} and \ui{New scan}. \ui{New scan}
+unlocks the settings for the next one.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{zscan-done.png}
+\caption{A finished scan with the Points table open. ``Saved to'' shows the scan's folder.}
+\end{figure}
+
+\subsection{When something goes wrong: the scan pauses}\label{sec:problems}
+
+A problem never ends the scan and never moves the stage. The scan pauses and a banner at the top says
+what happened and what you can do.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{zscan-no-trigger.png}
+\caption{The scan paused because no laser pulse arrived.}
+\end{figure}
+
+\begin{longtable}{@{}L{3.3cm}L{5.4cm}L{6.4cm}@{}}
+\toprule
+\textbf{Banner} & \textbf{What happened} & \textbf{Your choices} \\
+\midrule
+\endhead
+No trigger at point \ldots & No laser pulse arrived within the trigger wait. Is the laser firing? Is the
+  trigger cable in? & \ui{Retry}: try again, keeping the traces already taken at this point.
+  \ui{Skip this point}: mark it skipped and move on. \ui{Stop scan}. \\
+The scope's settings changed at point \ldots & Someone changed a scope setting since the scan started.
+  The banner lists each change, such as ``CH1 scale 500~mV/div $\rightarrow$ 1~V/div''. &
+  \ui{Check again}: put the setting back on the scope first, then press this.
+  \ui{Continue with new settings}: carry on; the change is written into the data. \ui{Stop scan}. \\
+The stage is at \ldots, not at \ldots & The controller reports a position that is not the point. Is
+  something blocking the stage? & \ui{Retry the move}. \ui{Stop scan}. \\
+The stage controller (or scope) isn't responding & The device did not answer. Check its power and cable. &
+  \ui{Reconnect}, then \ui{Resume}. The point is measured again. \\
+Less than 1 GB free & The disk is almost full. & Free some space, then \ui{Resume}. \\
+The scan didn't start & For example, the folder cannot be written, there is too little disk space, or no
+  channel is switched on. Nothing has moved. & Fix what the banner says and start again. \\
+\bottomrule
+\end{longtable}
+
+\textbf{Clipping does not pause the scan.} If a pulse runs off the top of the scope's screen, the trace is
+still saved, the point is flagged, and a yellow note above the plot counts the clipped traces. A clipped
+trace reads too low, so repeat the scan with more volts per division on that channel.
+
+% =====================================================================================
+\section{What a scan saves}\label{sec:files}
+
+Each scan gets its own folder inside the one you chose under \ui{Save data to}. Its name is the date, the
+time and the scan name:
+
+\begin{verbatim}
+D:\Z-scan data\20261122-103012-ZnSe-532-nm\
+    scan.json
+    points.csv
+    index.csv
+    trace_00001.csv
+    trace_00002.csv
+    ...
+    events.csv
+    curve.txt
+    curve_pass2.txt        (only with Forward + reverse)
+\end{verbatim}
+
+\begin{longtable}{@{}L{3.3cm}L{11.8cm}@{}}
+\toprule
+\textbf{File} & \textbf{What is in it} \\
+\midrule
+\endhead
+\code{points.csv} & One row for each point measured. The pass (1 or 2) and its direction; the point
+  number; the planned position, the position read before the traces and the position read after them; the
+  times the point started and ended; how many traces, and their numbers; the status (\code{ok},
+  \code{skipped}, \code{redone}, \code{moved}). Then for each channel the mean signal
+  (\code{CH1\_signal}), its standard deviation (\code{CH1\_std}) and how many traces were clipped
+  (\code{CH1\_clipped}). Last, \code{T\_OA}, \code{T\_CA} and \code{T\_ratio}: the transmittances as they
+  were normalised \emph{during} the scan. \\
+\code{curve.txt} & The table in the layout of the old LabVIEW program, for the forward pass (pass 1).
+  First the header lines: name of scan, date, sample, solvent, wavelength, beam waist, focal length,
+  energy, aperture size, linear transmission, notes. Then five columns separated by tabs:
+  \code{Position(mm)}, \code{CA}, \code{OA}, \code{Trans.} and \code{N.Trans}. \code{CA} and \code{OA} are
+  the mean signals in volts, \code{Trans.} is CA/OA, and \code{N.Trans} is CA/OA normalised to 1 far from
+  the focus. \\
+\code{curve\_pass2.txt} & The same table for the second pass. \\
+\code{trace\_00001.csv} and so on & One file for every trace: the complete record the scope captured for
+  one laser shot. One row per sample. The first column, \code{time\_s}, is the time of the sample in
+  seconds, with 0 at the trigger. The other columns are the voltage on each channel that was on
+  (\code{CH1\_V}, \code{CH2\_V}, \ldots). \\
+\code{index.csv} & One row for each trace file: its number, the time it was taken, the file name, the
+  number of samples, the sample interval, the scope settings of each channel, and then the point it
+  belongs to, the position, whether it is used (\code{kept} is 1) or was replaced after a Stop
+  (\code{kept} is 0), and the pass. \\
+\code{scan.json} & Everything about the scan in one place: the program versions, the plan and every
+  planned position, the stage and scope identity, the scope's full settings, the channel roles, the
+  measure, gate and normalisation, the sample details and notes, the start and end time, and the status
+  (\code{done}, \code{stopped}, or \code{running} if the program was interrupted). \\
+\code{events.csv} & A diary of the scan: start, each point done, pauses, problems, skipped points,
+  clipped traces, changed notes, end. \\
+\bottomrule
+\end{longtable}
+
+All of these are plain text. The \code{.csv} files open directly in Excel or Origin.
+
+\subsection{Which file to use for calculations}\label{sec:whichfile}
+
+\note{Short answer.}{For calculations, make the final table with
+\code{uv run zscan-plot "<scan folder>" -{}-csv table.csv} and use that. If you have a spreadsheet or
+Origin template from the old LabVIEW program, use \code{curve.txt}.}
+
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}Y@{}}
+\toprule
+\textbf{You want} & \textbf{Use} \\
+\midrule
+The normalised curves for fitting: open aperture, closed aperture and CA/OA against position &
+  The table from \code{zscan-plot -{}-csv} (section~\ref{sec:plot}). Its columns are \code{pass},
+  \code{position\_mm}, \code{T\_OA}, \code{T\_CA} and \code{T\_ratio}, all with the \emph{final}
+  normalisation (first and last few points of each pass taken as 1). \\
+The same layout as the old program & \code{curve.txt}: \code{Position(mm)} and \code{N.Trans} give the
+  final normalised CA/OA curve. Note that the \code{OA} column here is in volts, not normalised. \\
+The raw numbers and the scatter & \code{points.csv}: the mean signal and standard deviation of every
+  channel at every point, to make your own normalisation or error bars. \\
+Another way of measuring the pulse & The trace files, through \code{zscan-plot} with \code{-{}-measure},
+  \code{-{}-gate} and \code{-{}-norm}. You do not need to open the trace files yourself. \\
+What exactly was set & \code{scan.json}. \\
+\bottomrule
+\end{tabularx}
+
+Two cautions:
+
+\begin{itemize}
+\item The \code{T\_OA}, \code{T\_CA} and \code{T\_ratio} columns \emph{inside} \code{points.csv} use the
+      normalisation of the moment each point was measured (the first few points of the pass only). They
+      are fine for a quick look. For results, use the final table.
+\item Position is the stage position in mm. To get the usual $z$ axis, use $z = z_0 - \text{position}$,
+      where \zo{} is the stage position of the focus. Negative $z$ is then on the lens side.
+\end{itemize}
+
+\subsection{From the table to numbers}
+
+The program does not fit the curves. The relations below are the standard thin-sample results for a
+Gaussian beam, given here only as a reminder; follow your group's method and check the conditions under
+which they hold.
+
+With $x = z / z_R$ and the Rayleigh range $z_R = \pi w_0^2 / \lambda$ (beam waist $w_0$):
+
+\begin{itemize}
+\item \textbf{Open aperture, two-photon-type absorption} (pulses with a Gaussian shape in time, small
+      effect):
+      \[ T_{\mathrm{OA}}(z) \approx 1 - \frac{q_0}{2\sqrt{2}\,(1 + x^2)}, \qquad q_0 = \beta I_0 L_{\mathrm{eff}} . \]
+\item \textbf{Closed aperture divided by open aperture}: the difference between the peak and the valley is
+      \[ \Delta T_{pv} \approx 0.406\,(1 - S)^{0.25}\,\lvert\Delta\Phi_0\rvert, \qquad
+         \Delta\Phi_0 = \frac{2\pi}{\lambda}\, n_2 I_0 L_{\mathrm{eff}} , \]
+      valid for $\lvert\Delta\Phi_0\rvert \le \pi$, with $S$ the fraction of light the aperture passes
+      without a sample. The peak and valley are about $1.7\,z_R$ apart.
+\item $L_{\mathrm{eff}} = (1 - e^{-\alpha L})/\alpha$ for a sample of thickness $L$ and linear absorption
+      coefficient $\alpha$; $I_0$ is the peak on-axis intensity at the focus.
+\end{itemize}
+
+A valley on the lens side followed by a peak on the detector side (as in the simulated figures here) is
+the sign of a positive $n_2$; the opposite order means a negative $n_2$.
+
+\subsection{How big the files are}\label{sec:size}
+
+The size is set almost entirely by the trace files, and those by the scope's record length:
+
+\begin{tabularx}{\linewidth}{@{}L{4.2cm}L{3.4cm}Y@{}}
+\toprule
+\textbf{Record length on the scope} & \textbf{Rows in each trace} & \textbf{Size of each trace (3 channels on)} \\
+\midrule
+100,000 points & 100,200 (measured) & about 3.3 MB (measured) \\
+10,000 points & about 10,000 & about 0.33 MB \\
+1,000 points & about 1,000 & about 0.03 MB \\
+\bottomrule
+\end{tabularx}
+
+A scan saves (passes) $\times$ (points) $\times$ (traces per point) trace files. The summary under the
+settings gives the total before you start. To keep scans small and quick: use 10,000 points, switch off
+channels you do not need, and choose a timebase that puts the pulse, not empty baseline, on screen.
+
+A scan will not start with less than 2~GB free, or if the disk has less than twice the space the scan
+needs.
+
+% =====================================================================================
+\section{Looking at a scan again}\label{sec:plot}
+
+\code{zscan-plot} redraws a scan from its folder. Run it from the same program folder as \code{zeescan}.
+
+\begin{tabularx}{\linewidth}{@{}L{7.4cm}Y@{}}
+\toprule
+\textbf{Command} & \textbf{Result} \\
+\midrule
+\code{uv run zscan-plot "<scan folder>"} & A window with CA/OA, open aperture and closed aperture for
+  every pass. \\
+\code{\ldots{} -{}-pass 2} & Only the second pass (\code{1}, \code{2} or \code{both}). \\
+\code{\ldots{} -{}-csv table.csv} & Writes the final normalised table to a file. \\
+\code{\ldots{} -{}-save plot.png} & Writes the plot as an image instead of opening a window. \\
+\code{\ldots{} -{}-measure peak} & Recomputes from the traces with another measure: \code{pp},
+  \code{peak}, \code{mean} or \code{area}. \\
+\code{\ldots{} -{}-gate 0:4u} & Recomputes using only the samples from 0 to 4~\us{} after the trigger. \\
+\code{\ldots{} -{}-baseline on} & Recomputes with the baseline subtracted (\code{on} or \code{off}). \\
+\code{\ldots{} -{}-norm 5} & Normalises to the first and last 5 points instead. \\
+\bottomrule
+\end{tabularx}
+
+For example:
+
+\begin{verbatim}
+uv run zscan-plot "D:\Z-scan data\20261122-103012-ZnSe-532-nm" --csv table.csv
+\end{verbatim}
+
+If a scan was interrupted (a power cut, for example), \code{zscan-plot} says that it is incomplete and
+shows what was saved. Every point that had finished is in the files.
+
+To look at one raw trace, use the scope program's plotter from its own folder (\code{SCOPEPROG\bs python}):
+
+\begin{verbatim}
+uv run scope-plot "D:\Z-scan data\20261122-103012-ZnSe-532-nm" --trace 25
+\end{verbatim}
+
+% =====================================================================================
+\section{A first scan, step by step}
+
+\begin{enumerate}
+\item \textbf{Prepare.} Switch on the stage controller, the scope and the laser. Close LabVIEW. Start the
+      program.
+\item \textbf{Check the stage.} On the \ui{Stage} page, compare the position shown with where the stage
+      really is. Move it a few millimetres each way and watch that it goes the right way: a positive move
+      goes towards the lens.
+\item \textbf{Get a signal.} On the \ui{Oscilloscope} page, set up the scope as in
+      section~\ref{sec:scopesetup}. Move the stage through the focus by hand (Stage page) and check that
+      the pulse on CH1 and CH2 never touches the top of the screen.
+\item \textbf{Plan.} On the \ui{Z-scan} page enter Start, End and Step. For a first try keep it small:
+      a short range, a few points, 2 or 3 traces per point. Choose \ui{Passes}.
+\item \textbf{Name and folder.} Type a scan name and check \ui{Save data to}.
+\item \textbf{Roles.} Open \ui{More settings} once and check that CH1 is Open aperture and CH2 is Closed
+      aperture (or whatever matches your cables). Fill in the sample details.
+\item \textbf{Start.} Press \ui{Start scan}, read the confirmation, accept. Keep a hand near \code{Esc}
+      for the first moves.
+\item \textbf{Watch.} The curve should stay near 1 far from the focus and show its feature near it. If the
+      scan pauses, read the banner.
+\item \textbf{Finish.} At \ui{Done}, press \ui{Open scan folder}. Make the table for your calculation
+      (section~\ref{sec:whichfile}).
+\item \textbf{Then the real scan.} Press \ui{New scan}, set the full range and more traces per point, and
+      run it.
+\end{enumerate}
+
+% =====================================================================================
+\section{Keyboard shortcuts}
+
+\begin{tabularx}{\linewidth}{@{}L{4cm}L{4cm}Y@{}}
+\toprule
+\textbf{Key} & \textbf{Where} & \textbf{What it does} \\
+\midrule
+\code{Ctrl+1}, \code{Ctrl+2}, \code{Ctrl+3} & Anywhere & Show the Oscilloscope, Stage or Z-scan page. \\
+\code{Esc} & Z-scan page, lock page & Stop the scan at once. \\
+\code{Ctrl+Enter} & Z-scan page & Open the start confirmation. \\
+\code{Tab} & Z-scan page & Move to the next input or info icon. \\
+\code{Esc} & Stage page & Stop the stage. \\
+Left and right arrows & Stage page & Move 0.1~mm towards the lens or the detector; with \code{Shift}, 1~mm. \\
+\code{Enter} & Stage page & Run the move. \\
+Space bar & Oscilloscope page & Run or stop the scope. \\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================================
+\section{If something is not right}
+
+\begin{longtable}{@{}L{5.2cm}L{9.9cm}@{}}
+\toprule
+\textbf{What you see} & \textbf{What to do} \\
+\midrule
+\endhead
+``COM1 is in use by another program'' & Another program has the stage's port. Close LabVIEW or a
+  stand-alone stage window, then press \ui{Reconnect}. \\
+A device pill in the header is not green & That device is not connected. Check its power and cable, then
+  press \ui{Reconnect}. A scan cannot start until both are connected. \\
+\ui{Start scan} is grey & A field is not valid (it is red, with the reason under it), or a device is not
+  connected. The line under the button says which. \\
+``Normalise to not accepted'' & The number of points used for normalising may be at most a quarter of the
+  points. With few points, lower it under \ui{More settings}. \\
+The scope's keys do not respond & The scope is in remote mode. Press the scope's local key, or use
+  \ui{Front panel} on the Oscilloscope page. \\
+The curve is empty although points are measured & No channel has the role Open aperture or Closed
+  aperture. Set the roles under \ui{More settings} before the scan. \\
+The CA/OA button shows nothing & CA/OA needs both an Open aperture and a Closed aperture channel. \\
+``Trigger is Auto'' warning & The scope will record even without a laser pulse. Set the trigger to
+  \ui{Normal} on the Oscilloscope page. \\
+The scan pauses with ``No trigger'' again and again & Check the trigger level and source on the
+  Oscilloscope page, and raise \ui{Trigger wait} if the laser fires slowly. \\
+A yellow note about clipping & The pulse ran off the screen. Repeat with more volts per division. \\
+Scans are slow or very large & Lower the scope's record length to 10,000 points and switch off unused
+  channels (section~\ref{sec:size}). \\
+The position on screen does not match the stage & See section~\ref{sec:zero}. \\
+The window does not react at all & Wait a few seconds first. If it stays stuck, end it from the Task
+  Manager, then check the scope's keys and the stage before starting again. \\
+\bottomrule
+\end{longtable}
+
+% =====================================================================================
+\section{What the program does and does not do}
+
+\textbf{It always}
+\begin{itemize}
+\item checks every position against the travel limits before anything moves;
+\item saves the position the controller reports, not the planned one;
+\item saves every trace, so a curve can be recomputed later;
+\item writes each finished point to disk at once, so an interrupted scan keeps what it had;
+\item lets you stop at any moment.
+\end{itemize}
+
+\textbf{It never}
+\begin{itemize}
+\item changes a setting of the scope from the Z-scan page;
+\item moves the stage because of a problem, except to stop it;
+\item shows a time estimate.
+\end{itemize}
+
+\textbf{It does not yet}
+\begin{itemize}
+\item fit the curves or compute $\beta$ and $n_2$;
+\item control the laser, a shutter or the pulse generator;
+\item check for LabVIEW or another program before opening a device (it reports a busy port, though);
+\item recompute a finished curve inside the window (use \code{zscan-plot});
+\item offer a lighter way of saving than every trace;
+\item have a field for the aperture size $S$ (write it in the Notes).
+\end{itemize}
+
+% =====================================================================================
+\section{The separate tools}\label{sec:tools}
+
+The Oscilloscope and Stage pages are also programs of their own. Use them when you need only one device.
+Run each from its own folder.
+
+\begin{tabularx}{\linewidth}{@{}L{4.6cm}L{3.6cm}Y@{}}
+\toprule
+\textbf{Command} & \textbf{Folder} & \textbf{What it does} \\
+\midrule
+\code{uv run stage-positioner} & \code{STAGEPROG\bs python} & The Stage page as its own window. \\
+\code{uv run stage-status} & \code{STAGEPROG\bs python} & Prints the firmware, position and speed. It
+  does not move the stage. \\
+\code{uv run scope-viewer} & \code{SCOPEPROG\bs python} & The Oscilloscope page as its own window. \\
+\code{uv run scope-read file.csv} & \code{SCOPEPROG\bs python} & Saves one snapshot of the channels that
+  are on. \\
+\code{uv run scope-plot \ldots} & \code{SCOPEPROG\bs python} & Plots saved traces. \\
+\code{uv run zeescan} & \code{ZSCANPROG\bs python} & The lab window described in this manual. \\
+\code{uv run zscan-plot \ldots} & \code{ZSCANPROG\bs python} & Replots a scan (section~\ref{sec:plot}). \\
+\bottomrule
+\end{tabularx}
+
+Remember that only one program at a time can use the stage, and only one the scope.
+
+% =====================================================================================
+\section{Words used in this manual}
+
+\begin{description}[leftmargin=3.6cm,style=nextline]
+\item[Open aperture (OA)] The detector, and its signal, that collects all the transmitted light.
+\item[Closed aperture (CA)] The detector, and its signal, behind a small aperture.
+\item[CA/OA] The closed aperture signal divided by the open aperture signal.
+\item[Normalised transmittance] A signal divided by its value far from the focus, so that it is 1 where
+      the sample has no nonlinear effect.
+\item[Point] One stage position at which the scan stops and measures.
+\item[Pass] One run over all the points: forward, or reverse.
+\item[Trace] One complete record from the scope for one laser shot.
+\item[Record length] How many samples the scope stores for one trace.
+\item[Trigger] The event that makes the scope take a trace; here, the laser pulse.
+\item[Gate] The part of a trace, between two times, that is used to measure the pulse.
+\item[Baseline] The level of the signal before the pulse.
+\item[Take-up] A small extra move so that every point is reached from the same side.
+\item[Backlash] Slack in the stage's screw: after reversing, the first part of a move does not move the
+      carriage.
+\item[Clipped] A signal that went past the top or bottom of the scope's screen, so its peak is cut off.
+\item[Focus \zo] The stage position at which the sample is at the focus of the lens.
+\item[Simulated bench] A stand-in for the stage, scope and laser inside the program, for practice.
+\end{description}
+
+\end{document}

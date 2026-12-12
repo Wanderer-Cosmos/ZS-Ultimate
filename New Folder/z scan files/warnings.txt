@@ -1,0 +1,2 @@
+H:\projectmaterials\Zscan\z scan files\NewZscan3.vi
+    - The VI expected to be at "H:\projectmaterials\Zscan\z scan files\NP2931C\AVERAGES.vi" was loaded from "C:\Program Files\National Instruments\LabVIEW 8.5\instr.lib\NP2931C\AVERAGES.vi".

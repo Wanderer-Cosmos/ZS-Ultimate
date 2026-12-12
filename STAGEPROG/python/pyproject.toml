@@ -1,0 +1,29 @@
+[project]
+name = "zeescan-stage"
+version = "0.2.0"
+description = "Driver and positioner GUI for the Z-scan translation stage (IMS MicroLYNX on RS-232), ported from LabVIEW"
+readme = "README.md"
+authors = [
+    { name = "DPHY-NLO Lab", email = "departmentphysicsssihl@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pyserial>=3.5",
+    "pyside6-essentials>=6.7",
+]
+
+[project.scripts]
+stage-status = "zeescan_stage.driver:main"
+stage-positioner = "zeescan_stage.gui:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

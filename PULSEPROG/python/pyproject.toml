@@ -1,0 +1,27 @@
+[project]
+name = "zeescan-pulsegen"
+version = "0.1.0"
+description = "Driver for the 2-channel Arduino pulse generator (PULSEPROG/firmware/pulsegen)"
+readme = "README.md"
+authors = [
+    { name = "DPHY-NLO Lab", email = "departmentphysicsssihl@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "pyserial>=3.5",
+]
+
+[project.scripts]
+pulsegen = "zeescan_pulsegen.driver:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
