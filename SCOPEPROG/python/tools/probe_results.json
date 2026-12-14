@@ -1,0 +1,626 @@
+{
+ "modes": {
+  "read_while_running (ms, bytes, hash)": [
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    3,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ],
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    4,
+    0,
+    0
+   ]
+  ],
+  "read_while_running errors": [],
+  "cond while running": 1,
+  "triggered single at 100us (s)": 0.20181480000019292,
+  "A srat, leng": [
+   "10.0E+06",
+   "10020"
+  ],
+  "armed untriggered (cond, eesr)": [
+   5,
+   4
+  ],
+  "after STOP (cond, eesr)": [
+   0,
+   1
+  ],
+  "B srat, leng": [
+   "5.0E+06",
+   "10020"
+  ],
+  "B same as A": false,
+  "B read": "ValueError('zero-size array to reduction operation minimum which has no identity')",
+  "errors": []
+ },
+ "format": {
+  "CH2 at 0.5 V/div": {
+   "done_s": 0.19518049999987852,
+   "rang": 0.5,
+   "offs": 0.0,
+   "n": 10020,
+   "WORD counts per RANG": 3072.0,
+   "WORD max err V": 3.3333333204765836e-08,
+   "WORD min/max": [
+    -256,
+    6272
+   ],
+   "BYTE counts per RANG": 12.0,
+   "BYTE == WORD>>8": true,
+   "BYTE min/max": [
+    -1,
+    24
+   ],
+   "errors": []
+  },
+  "CH2 at 1.0 V/div": {
+   "done_s": 0.28041990000019723,
+   "rang": 1.0,
+   "offs": 0.0,
+   "n": 10020,
+   "WORD counts per RANG": 3072.0,
+   "WORD max err V": 3.3333333204765836e-08,
+   "WORD min/max": [
+    -256,
+    3328
+   ],
+   "BYTE counts per RANG": 12.0,
+   "BYTE == WORD>>8": true,
+   "BYTE min/max": [
+    -1,
+    13
+   ],
+   "errors": []
+  },
+  "CH2 at 2.0 V/div": {
+   "done_s": 0.2771299000005456,
+   "rang": 2.0,
+   "offs": 0.0,
+   "n": 10020,
+   "WORD counts per RANG": 3072.0,
+   "WORD max err V": 3.3333333204765836e-08,
+   "WORD min/max": [
+    -256,
+    1792
+   ],
+   "BYTE counts per RANG": 12.0,
+   "BYTE == WORD>>8": true,
+   "BYTE min/max": [
+    -1,
+    7
+   ],
+   "errors": []
+  },
+  "CH2 at 0.1 V/div": {
+   "done_s": 0.2764013000005434,
+   "rang": 0.1,
+   "offs": 0.0,
+   "n": 10020,
+   "WORD counts per RANG": 3071.9999889793726,
+   "WORD max err V": 3.333333387089965e-09,
+   "WORD min/max": [
+    -384,
+    28544
+   ],
+   "BYTE counts per RANG": 11.946188297950895,
+   "BYTE == WORD>>8": true,
+   "BYTE min/max": [
+    -2,
+    111
+   ],
+   "errors": []
+  }
+ },
+ "auto": {
+  "AUTO run, wait, STOP: trigger present (wait s, STAR ms, bytes)": [
+   [
+    0.0,
+    160,
+    20002
+   ],
+   [
+    0.05,
+    137,
+    20002
+   ],
+   [
+    0.1,
+    142,
+    20002
+   ],
+   [
+    0.2,
+    132,
+    20002
+   ],
+   [
+    0.4,
+    137,
+    20002
+   ],
+   [
+    0.8,
+    132,
+    20002
+   ]
+  ],
+  "AUTO run, wait, STOP: no trigger (wait s, STAR ms, bytes)": [
+   [
+    0.0,
+    170,
+    20002
+   ],
+   [
+    0.05,
+    132,
+    20002
+   ],
+   [
+    0.1,
+    149,
+    20002
+   ],
+   [
+    0.2,
+    137,
+    20002
+   ],
+   [
+    0.4,
+    137,
+    20002
+   ],
+   [
+    0.8,
+    142,
+    20002
+   ]
+  ],
+  "single armed -> MODE AUTO (ms, cond, eesr) first/last": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    167,
+    1,
+    0
+   ],
+   [
+    173,
+    1,
+    0
+   ],
+   [
+    988,
+    1,
+    0
+   ],
+   [
+    994,
+    1,
+    0
+   ]
+  ],
+  "  then STOP: bytes": 20002,
+  "errors": []
+ },
+ "timeaxis": {
+  "pos 50.0": {
+   "n": 10020,
+   "rlen": "10000",
+   "edge_index": 4998,
+   "n*pos/100": 5010.0,
+   "(n-20)*pos/100": 5000.0,
+   "rlen*pos/100": 5000.0,
+   "srat": "10.0E+06"
+  },
+  "pos 20.0": {
+   "n": 10020,
+   "rlen": "10000",
+   "edge_index": 1998,
+   "n*pos/100": 2004.0,
+   "(n-20)*pos/100": 2000.0,
+   "rlen*pos/100": 2000.0,
+   "srat": "10.0E+06"
+  },
+  ":WAV:TRIG?": "2000",
+  ":WAV:SRAT?": "10.0E+06",
+  ":WAV:BITS?": "16",
+  ":WAV:TYPE?": "NORMAL",
+  "rlen 1000 -> leng, srat": [
+   "1002",
+   "1.0E+06"
+  ],
+  "errors": []
+ },
+ "setters": {
+  ":CHAN3:DISP ON": [
+   "1",
+   []
+  ],
+  ":CHAN3:DISP OFF": [
+   "0",
+   []
+  ],
+  ":CHAN2:VDIV 500MV": [
+   "500.000E-03",
+   []
+  ],
+  ":CHAN2:VDIV 0.3": [
+   "200.000E-03",
+   []
+  ],
+  ":CHAN2:VDIV 50": [
+   "10.000E+00",
+   []
+  ],
+  ":CHAN2:VDIV 0.001": [
+   "2.000E-03",
+   []
+  ],
+  ":CHAN2:POS 1.5": [
+   "1.50",
+   []
+  ],
+  ":CHAN2:POS 9": [
+   "4.00",
+   []
+  ],
+  ":CHAN2:OFFS 0.2": [
+   "200.000E-03",
+   []
+  ],
+  ":CHAN2:OFFS 100": [
+   "1.000E+00",
+   []
+  ],
+  ":CHAN2:COUP AC": [
+   "AC",
+   []
+  ],
+  ":CHAN2:COUP GND": [
+   "GND",
+   []
+  ],
+  ":CHAN2:BWID 20MHZ": [
+   "20.000000E+06",
+   []
+  ],
+  ":CHAN2:BWID 100MHZ": [
+   "100.000000E+06",
+   []
+  ],
+  ":CHAN3:PROB 1": [
+   "50.000E-03",
+   []
+  ],
+  ":CHAN3:PROB 10": [
+   "500.000E-03",
+   []
+  ],
+  ":CHAN3:VDIV 50": [
+   "50.000E+00",
+   []
+  ],
+  ":CHAN3:PROB 100": [
+   "100",
+   []
+  ],
+  ":TIM:TDIV 1MS": [
+   "1.0E-03",
+   []
+  ],
+  ":TIM:TDIV 3MS": [
+   "2.0E-03",
+   []
+  ],
+  ":TIM:TDIV 0.00001": [
+   "10.0E-06",
+   []
+  ],
+  ":TIM:TDIV 1E-9": [
+   "1.0E-09",
+   []
+  ],
+  ":TIM:TDIV 50": [
+   "50.0E+00",
+   []
+  ],
+  ":TRIG:MODE NORM": [
+   "NORMAL",
+   []
+  ],
+  ":TRIG:MODE ALEV": [
+   "ALEVEL",
+   []
+  ],
+  ":TRIG:MODE NSIN": [
+   "NSINGLE",
+   []
+  ],
+  ":TRIG:SIMP:SOUR 2": [
+   "2",
+   []
+  ],
+  ":TRIG:SIMP:SOUR EXT": [
+   "EXTERNAL",
+   []
+  ],
+  ":TRIG:SIMP:SOUR LINE": [
+   "LINE",
+   []
+  ],
+  ":TRIG:SIMP:LEV 0.25": [
+   "984.000E-03",
+   []
+  ],
+  ":TRIG:SIMP:LEV 50": [
+   "1.000E+00",
+   []
+  ],
+  ":TRIG:SIMP:SLOP FALL": [
+   "FALL",
+   []
+  ],
+  ":TRIG:SIMP:SLOP BOTH": [
+   "BOTH",
+   []
+  ],
+  ":TRIG:POS 30": [
+   "30.000",
+   []
+  ],
+  ":TRIG:POS 150": [
+   "100.000",
+   []
+  ],
+  ":ACQ:RLEN 1000": [
+   "1000",
+   []
+  ],
+  ":ACQ:RLEN 1234": [
+   "1000",
+   []
+  ],
+  ":ACQ:RLEN 100000": [
+   "100000",
+   []
+  ],
+  ":ACQ:RLEN 2000000": [
+   "500000",
+   []
+  ],
+  ":ACQ:RLEN 10000": [
+   "10000",
+   []
+  ],
+  "off channel LENG": "10020",
+  "off channel SEND bytes": 0,
+  "off channel errors": [],
+  ":COMM:REM?": "VisaIOError('VI_ERROR_TMO (-1073807339): Timeout expired before operation completed.')",
+  ":COMM:LOCK?": "VisaIOError('VI_ERROR_TMO (-1073807339): Timeout expired before operation completed.')",
+  ":CHAN2:MODE?": [
+   "1",
+   []
+  ]
+ },
+ "speed": {
+  "WORD transfer ms (10020 pts)": 76.7,
+  "BYTE transfer ms (10020 pts)": 45.6,
+  "single-loop fps [2]": 3.84,
+  "arm ms [2]": 185.0,
+  "single-loop fps [1, 2]": 3.16,
+  "arm ms [1, 2]": 182.8,
+  "single-loop fps [1, 2, 3, 4]": 2.38,
+  "arm ms [1, 2, 3, 4]": 178.0,
+  "running-read fps [1, 2]": 6.2,
+  "errors": []
+ },
+ "autouniq": {
+  "100US lev 1.6 wait 0.0 (cycle ms, bytes, new, first-high idx)": [
+   [
+    260,
+    20002,
+    true,
+    2816
+   ],
+   [
+    230,
+    20002,
+    true,
+    819
+   ],
+   [
+    246,
+    20002,
+    true,
+    820
+   ],
+   [
+    224,
+    20002,
+    true,
+    0
+   ]
+  ],
+  "100US lev 0.5 wait 0.0 (cycle ms, bytes, new, first-high idx)": [
+   [
+    375,
+    20002,
+    true,
+    4999
+   ],
+   [
+    243,
+    20002,
+    true,
+    4999
+   ],
+   [
+    224,
+    20002,
+    true,
+    4999
+   ],
+   [
+    226,
+    20002,
+    true,
+    4998
+   ]
+  ],
+  "20MS lev 1.6 wait 0.0 (cycle ms, bytes, new, first-high idx)": [
+   [
+    317,
+    0,
+    true,
+    -1
+   ],
+   [
+    203,
+    0,
+    false,
+    -1
+   ],
+   [
+    197,
+    0,
+    false,
+    -1
+   ],
+   [
+    202,
+    0,
+    false,
+    -1
+   ]
+  ],
+  "20MS lev 1.6 wait 0.1 (cycle ms, bytes, new, first-high idx)": [
+   [
+    299,
+    0,
+    true,
+    -1
+   ],
+   [
+    305,
+    0,
+    false,
+    -1
+   ],
+   [
+    301,
+    0,
+    false,
+    -1
+   ],
+   [
+    298,
+    0,
+    false,
+    -1
+   ]
+  ],
+  "20MS lev 1.6 wait 0.25 (cycle ms, bytes, new, first-high idx)": [
+   [
+    467,
+    20002,
+    true,
+    13
+   ],
+   [
+    470,
+    20002,
+    true,
+    0
+   ],
+   [
+    463,
+    20002,
+    true,
+    0
+   ],
+   [
+    463,
+    20002,
+    true,
+    19
+   ]
+  ],
+  "20MS lev 0.5 wait 0.0 (cycle ms, bytes, new, first-high idx)": [
+   [
+    317,
+    0,
+    true,
+    -1
+   ],
+   [
+    203,
+    0,
+    false,
+    -1
+   ],
+   [
+    197,
+    0,
+    false,
+    -1
+   ],
+   [
+    204,
+    0,
+    false,
+    -1
+   ]
+  ],
+  "20MS lev 0.5 wait 0.25 (cycle ms, bytes, new, first-high idx)": [
+   [
+    473,
+    20002,
+    true,
+    0
+   ],
+   [
+    453,
+    20002,
+    true,
+    0
+   ],
+   [
+    462,
+    20002,
+    true,
+    0
+   ],
+   [
+    444,
+    20002,
+    true,
+    0
+   ]
+  ],
+  "errors": []
+ },
+ "gtl": {
+  "note": "go-to-local is sent at the end of every run"
+ }
+}

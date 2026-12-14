@@ -1,0 +1,11 @@
+{
+ "source": "DL1700 701710 F1.52, CH2 probe-cal square wave, 2026-11-20",
+ "rang": 1.0,
+ "offs": 0.0,
+ "srat": 10000000.0,
+ "trig_pos": 50.0,
+ "tdiv": 0.0001,
+ "vdiv": 1.0,
+ "position": -4.0,
+ "n": 10020
+}
